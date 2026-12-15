@@ -247,6 +247,7 @@ select,.bkpick input,.bkc select,.bkc input,textarea{border:1px solid #b9c5d2;bo
       <div class="bar">
         <div class="info" id="info"></div>
         <div class="ctl">
+          <button class="btn" id="hideimp" aria-pressed="false" hidden data-t>Nur Katalog</button>
           <button class="btn" id="onlyimp" aria-pressed="false" hidden data-t>Nur importierte</button>
           <button class="btn" id="trash" hidden></button>
         </div>
@@ -319,7 +320,7 @@ const SL={'Mängelkatalog':'Katalog napak','regelmäßige Überprüfung':'redni 
 'Texte und Fristen stammen aus den Gutachten 2026 und wurden vereinheitlicht; „xx“ steht für Haltestelle, Nummer oder Datum, „(…)“ für eine freie Ergänzung. Die Frist legt immer die prüfende Person fest. Eingelesene Texte werden in diesem Browser gespeichert.':'Teksti in roki izhajajo iz Gutachten 2026 in so poenoteni; »xx« pomeni Haltestelle, številko ali datum, »(…)« prosto dopolnitev. Rok vedno določi preglednik. Uvoženi teksti se shranijo v tem brskalniku.',
 'Gutachten einlesen':'Uvozi Gutachten',
 'Ordner mit Gutachten-PDFs wählen (z. B. 2022–2026). Neue Mängel werden verallgemeinert („xx“) und in den Katalog übernommen, doppelte übersprungen. Die PDFs bleiben auf diesem Gerät.':'Izberi mapo z Gutachten-PDF-ji (npr. 2022–2026). Nove napake se posplošijo (»xx«) in dodajo v katalog, podvojene se preskočijo. PDF-ji ostanejo na tej napravi.',
-'Sicherung':'Varnostna kopija','Eingelesene Texte und gelesene Dateien als Datei sichern bzw. auf einem anderen Gerät wiederherstellen.':'Uvožene tekste in seznam prebranih datotek shrani v datoteko oziroma jih obnovi na drugi napravi.','Exportieren':'Izvozi','Bereinigen':'Počisti','Importieren':'Uvozi','Mehrzahl & Behebung mit Claude ergänzen':'Dopolni množino in predlog odprave s Claudom',
+'Sicherung':'Varnostna kopija','Eingelesene Texte und gelesene Dateien als Datei sichern bzw. auf einem anderen Gerät wiederherstellen.':'Uvožene tekste in seznam prebranih datotek shrani v datoteko oziroma jih obnovi na drugi napravi.','Exportieren':'Izvozi','Bereinigen':'Počisti','Nur Katalog':'Samo katalog','Importieren':'Uvozi','Mehrzahl & Behebung mit Claude ergänzen':'Dopolni množino in predlog odprave s Claudom',
 'Ordner wählen':'Izberi mapo','PDFs wählen':'Izberi PDF-je','bereits gelesene Dateien überspringen':'preskoči že prebrane datoteke','Abbrechen':'Prekliči',
 'Kopieren':'Kopiraj','Vorschlag zur Behebung':'Predlog za odpravo','aus Gutachten':'iz Gutachten','eigener/bearbeiteter Text':'lasten tekst','zusammengestellt':'sestavljeno','Vorschlag':'Predlog','(empfohlen)':'(priporočeno)','Alle':'Vse','Alle Fristen':'Vsi roki','Frist: vorschlagen':'Rok: predlagaj',
 'Kopiert':'Kopirano','Kopieren fehlgeschlagen – Text bitte manuell markieren':'Kopiranje ni uspelo – označi tekst ročno','Neuen Text aus Suche formulieren':'Sestavi nov tekst iz iskanja',
@@ -368,7 +369,7 @@ function hl(t){
   return h;
 }
 function chips(){
-  const L=all();const n=c=>L.filter(e=>!c||e.c===c).length;
+  const L=all().filter(e=>!store.hideImp||e.src!=='import');const n=c=>L.filter(e=>!c||e.c===c).length;
   $('chips').innerHTML=[['',T('Alle')]].concat(Object.keys(CATS).map(k=>[k,catN(k)])).map(([k,v])=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k}">${esc(v)}<small>${n(k)}</small></button>`).join('');
 }
 function card(e,i,isGen){
@@ -397,7 +398,7 @@ function render(){
   if(tr)sets.push(norm(tr).split(/\s+/).filter(Boolean));
   toks=sets.flat();
   const fc='';
-  let L=all().filter(e=>(!cat||e.c===cat)&&(!fc||e.l===fc)&&(!onlyImp||e.src==='import'));
+  let L=all().filter(e=>(!cat||e.c===cat)&&(!fc||e.l===fc)&&(!onlyImp||e.src==='import')&&(onlyImp||!store.hideImp||e.src!=='import'));
   let partial=false,res;bkInfo='';const bdev=$('bk_dev').value;if(bdev&&!cat)L=L.filter(e=>e.c===bdev);
   if(toks.length){
     const best=new Map();
@@ -475,7 +476,7 @@ $('ed_save').addEventListener('click',()=>{const e=edCur;if(!e)return;const s=$(
   save();render();$('ed').close();toast(T('Gespeichert'))});
 $('trash').addEventListener('click',()=>{for(const k of Object.keys(store.over))if(store.over[k]==='del')delete store.over[k];store.own.push(...store.trash);const n=store.trash.length;store.trash=[];save();render();svState();trashUI();toast(T('Wiederhergestellt'))});
 trashUI();
-const VER='1.35',VDATE='15.12.2026';{const tb=$('totop');const f=()=>{tb.hidden=window.scrollY<400};addEventListener('scroll',f,{passive:true});f();tb.addEventListener('click',()=>{scrollTo({top:0,behavior:'smooth'})})}
+const VER='1.36',VDATE='15.12.2026';{const tb=$('totop');const f=()=>{tb.hidden=window.scrollY<400};addEventListener('scroll',f,{passive:true});f();tb.addEventListener('click',()=>{scrollTo({top:0,behavior:'smooth'})})}
 function verUI(){$('bk_clr').setAttribute('aria-label',ui==='sl'?'Izbriši vpis':'Eingabe löschen');$('totop').setAttribute('aria-label',ui==='sl'?'Na vrh':'Nach oben');$('totop').title=ui==='sl'?'Na vrh':'Nach oben';$('ver').textContent=ui==='sl'?`Katalog napak · verzija ${VER} (${VDATE}) · © 2026 prijave953-art – vse pravice pridržane`:`Mängelkatalog · Version ${VER} (${VDATE}) · © 2026 prijave953-art – alle Rechte vorbehalten`}verUI();
 
 document.addEventListener('keydown',ev=>{if(ev.key==='/'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){ev.preventDefault();$('q').focus()}});
@@ -600,7 +601,7 @@ function frCut(s){let fr='';
   s=s.replace(/(^|\s{3,})(Nachfrist|Frist|Hinweis)(?=\s{3,}|$)/g,(m,p,w)=>{if(!fr&&w==='Hinweis')fr='Hinweis';return '   '});
   s=s.replace(new RegExp('\\s{3,}'+FRV+'(?=\\s{3,}|$)','g'),(m,v)=>{if(!fr)fr='Frist: '+v;return '   '});
   return {s,fr}}
-function frClean(s){return String(s||'').replace(new RegExp('\\s*\\(?\\b(?:Nach)?[Ff]rist\\s*:\\s*'+FRV+'?\\)?','g'),' ').replace(new RegExp('\\s*\\b(?:Nach)?[Ff]rist\\s+'+FRV+'\\b','g'),' ').replace(/\s*\bNachfrist\b:?/g,' ').replace(/\s{2,}/g,' ').replace(/\s+([.,;])/g,'$1').trim()}
+function frClean(s){return String(s||'').replace(new RegExp('\\s*\\(?\\b(?:Nach)?[Ff]rist\\s*:\\s*'+FRV+'?\\)?','g'),' ').replace(new RegExp('\\s*\\b(?:Nach)?[Ff]rist\\s+'+FRV+'\\b','g'),' ').replace(new RegExp('\\s*\\(?\\bNa[a-z]{0,5}ist(?:rist)?\\s*:\\s*'+FRV+'?\\)?','g'),' ').replace(/\s*\bNachfrist\b:?/g,' ').replace(/\s{2,}/g,' ').replace(/\s+([.,;])/g,'$1').trim()}
 try{let ch=0;for(const o of store.own||[]){if(o.src!=='import')continue;for(const f of ['s','m','t']){if(!o[f])continue;const v=frClean(o[f]);if(v!==o[f]){o[f]=v;ch++}}}if(ch)try{localStorage.setItem(LS,JSON.stringify(store))}catch(e){}}catch(e){}
 function parseG(lines,name){
   const t=lines.join('\n');
@@ -697,8 +698,10 @@ if(IOS){$('imp_dirl').hidden=true;$('imp_st').textContent=ui==='sl'?'iPad: »Izb
 $('imp_dir').addEventListener('change',ev=>{runImport(ev.target.files);ev.target.value=''});
 $('imp_files').addEventListener('change',ev=>{runImport(ev.target.files);ev.target.value=''});
 $('imp_stop').addEventListener('click',()=>{impStop=true});
-$('onlyimp').hidden=!store.own.some(o=>o.src==='import');
-$('onlyimp').addEventListener('click',()=>{onlyImp=!onlyImp;$('onlyimp').setAttribute('aria-pressed',String(onlyImp));render()});
+function impBtns(){const h=!store.own.some(o=>o.src==='import');$('onlyimp').hidden=h;$('hideimp').hidden=h;$('hideimp').setAttribute('aria-pressed',String(!!store.hideImp))}
+impBtns();
+$('hideimp').addEventListener('click',()=>{store.hideImp=!store.hideImp;if(store.hideImp){onlyImp=false;$('onlyimp').setAttribute('aria-pressed','false')}save();impBtns();chips();render()});
+$('onlyimp').addEventListener('click',()=>{onlyImp=!onlyImp;if(onlyImp&&store.hideImp){store.hideImp=false;save();impBtns();chips()}$('onlyimp').setAttribute('aria-pressed',String(onlyImp));render()});
 
 // Sicherung (Export / Import)
 let dl=null;
@@ -723,15 +726,17 @@ function cleanShow(){
 $('sv_clean').addEventListener('click',()=>{
   const imp=store.own.filter(o=>o.src==='import');if(!imp.length){$('sv_msg').textContent=ui==='sl'?'Ni uvoženih tekstov za čiščenje.':'Keine eingelesenen Texte zum Bereinigen.';return}
   cleanUndo=JSON.parse(JSON.stringify(store.own));cleanLog=[];
-  const base=BASE.map(e=>[toks2(e.s),e.m?toks2(e.m):null,e.s]);const kept=[];
+  const GEN=new Set('ordnungsgemass befestig befestigt funktionslo funktionslos defekt fehlt fehl fehlen beschadigt ausgefall ausgefallen larmt klopft quietscht locker abgenutzt verschliss verschlissen tausch erneuer erneuert prufen nachweis aktuell zuverlassig funktioniert einstell nachstell gering verbog verbogen gebroch gebrochen undicht verschmutzt reinig mehrer einige stark leicht ganz wieder lass lasst durch nachzuweis montier montieren verbraucht anlage ausser betrieb genomm genommen behebung mangel mangels'.split(' '));
+  const NN=T=>new Set([...T].filter(w=>!GEN.has(w)));const close=(T,N,a,an)=>sim(T,a)>=0.75||(sim(T,a)>=0.45&&an.size&&sim(N,an)>=0.6);
+  const base=BASE.map(e=>{const a=toks2(e.s),m=e.m?toks2(e.m):null;return [a,m,e.s,NN(a),m?NN(m):null]});const kept=[];
   for(const o of store.own){
     if(o.src!=='import'){kept.push(o);continue}
     if(isNoise(o.s)){cleanLog.push({o,r:'noise'});continue}
     for(const f of ['s','m','t'])if(o[f])o[f]=frClean(o[f]);
-    const T=toks2(o.s);
-    const bh=base.find(([a,m])=>sim(T,a)>=0.75||(m&&sim(T,m)>=0.75));
+    const T=toks2(o.s),N=NN(T);
+    const bh=base.find(([a,m,_,an,mn])=>close(T,N,a,an)||(m&&close(T,N,m,mn)));
     if(bh){cleanLog.push({o,r:'base',to:bh[2]});continue}
-    const k=kept.find(x=>x.src==='import'&&x.c===o.c&&sim(T,toks2(x.s))>=0.7);
+    const k=kept.find(x=>{if(x.src!=='import'||x.c!==o.c)return false;const a=toks2(x.s);return sim(T,a)>=0.7||(sim(T,a)>=0.45&&sim(N,NN(a))>=0.6)});
     if(k){k.n=(k.n||1)+(o.n||1);cleanLog.push({o,r:'dup',to:k.s,k});continue}
     kept.push(o);
   }
